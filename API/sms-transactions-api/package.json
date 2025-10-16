@@ -1,0 +1,36 @@
+{
+  "name": "sms-transactions-api",
+  "version": "1.0.0",
+  "description": "sms_finacial_tracker",
+  "keywords": [
+    "arnold"
+  ],
+  "homepage": "https://github.com/ArnoldEloiBM/Practice#readme",
+  "bugs": {
+    "url": "https://github.com/ArnoldEloiBM/Practice/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ArnoldEloiBM/Practice.git"
+  },
+  "license": "ISC",
+  "author": "ArnoldEloiBM",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "test": "npm run dev",
+    "start": "node server.js",
+    "install-deps": "npm install express mongoose bcryptjs jsonwebtoken dotenv cors"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.2",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.18.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}

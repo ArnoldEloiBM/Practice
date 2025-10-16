@@ -1,0 +1,137 @@
+name: Data Structures Lab - Auto Grading
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.8, 3.9, 3.10, 3.11, 3.12]
+
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Lint with flake8
+      run: |
+        pip install flake8
+        # Stop the build if there are Python syntax errors or undefined names
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        # Exit-zero treats all errors as warnings
+        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+    
+    - name: Test with pytest
+      run: |
+        python -m pytest tests/ -v --tb=short
+    
+    - name: Check for required files
+      run: |
+        echo "Checking for required project files..."
+        test -f README.md || (echo "Missing README.md" && exit 1)
+        test -f requirements.txt || (echo "Missing requirements.txt" && exit 1)
+        test -f src/stack.py || (echo "Missing src/stack.py" && exit 1)
+        test -f tests/test_stack.py || (echo "Missing tests/test_stack.py" && exit 1)
+        test -f docs/COMPLEXITY_ANALYSIS.md || (echo "Missing docs/COMPLEXITY_ANALYSIS.md" && exit 1)
+        test -f examples/demo.py || (echo "Missing examples/demo.py" && exit 1)
+        echo "All required files present ✅"
+    
+    - name: Verify Stack implementation
+      run: |
+        python -c "
+        from src.stack import Stack
+        import sys
+        
+        # Test basic functionality
+        stack = Stack()
+        assert stack.is_empty() == True
+        assert stack.size() == 0
+        
+        # Test push and pop
+        stack.push(1)
+        stack.push(2)
+        stack.push(3)
+        assert stack.size() == 3
+        assert stack.peek() == 3
+        assert stack.pop() == 3
+        assert stack.pop() == 2
+        assert stack.pop() == 1
+        assert stack.is_empty() == True
+        
+        # Test error handling
+        try:
+            stack.pop()
+            sys.exit(1)
+        except IndexError:
+            pass
+        
+        try:
+            stack.peek()
+            sys.exit(1)
+        except IndexError:
+            pass
+        
+        print('Stack implementation verified ✅')
+        "
+    
+    - name: Run demo script
+      run: |
+        python examples/demo.py
+    
+    - name: Check complexity analysis
+      run: |
+        echo "Checking complexity analysis documentation..."
+        grep -q "Time Complexity Analysis" docs/COMPLEXITY_ANALYSIS.md || (echo "Missing complexity analysis" && exit 1)
+        grep -q "O(1)" docs/COMPLEXITY_ANALYSIS.md || (echo "Missing O(1) complexity notation" && exit 1)
+        grep -q "Enterprise" docs/COMPLEXITY_ANALYSIS.md || (echo "Missing enterprise use case" && exit 1)
+        echo "Complexity analysis verified ✅"
+    
+    - name: Check README completeness
+      run: |
+        echo "Checking README completeness..."
+        grep -q "Chosen Data Structure" README.md || (echo "Missing chosen data structure" && exit 1)
+        grep -q "Enterprise use case" README.md || (echo "Missing enterprise use case" && exit 1)
+        grep -q "Performance Analysis" README.md || (echo "Missing performance analysis" && exit 1)
+        echo "README completeness verified ✅"
+
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install coverage
+    
+    - name: Run tests with coverage
+      run: |
+        coverage run -m pytest tests/
+        coverage report --show-missing
+        coverage html
+    
+    - name: Upload coverage reports
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        flags: unittests
+        name: codecov-umbrella
